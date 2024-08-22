@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import filedialog
 from PIL import Image, ImageTk
 import pandas as pd
+import tkinter.messagebox as mb
 import os
 
 class LabelEditor:
@@ -16,7 +17,7 @@ class LabelEditor:
         # Load CSV and initialize variables
         self.csv_file = csv_file
         self.df = pd.read_csv(csv_file)
-        self.index = 10500 #done till here
+        self.index = 14200  # Start from this index
 
         # Main frame to hold image and labels
         main_frame = tk.Frame(master)
@@ -58,48 +59,96 @@ class LabelEditor:
         self.save_button = tk.Button(button_frame, text="Save & Next", command=self.save_and_next)
         self.save_button.grid(row=0, column=1, padx=20)
 
+        self.delete_button = tk.Button(button_frame, text="Delete", command=self.delete_row)
+        self.delete_button.grid(row=0, column=2, padx=20)
+
         self.exit_button = tk.Button(button_frame, text="Exit", command=self.exit_program)
-        self.exit_button.grid(row=0, column=2, padx=20)
+        self.exit_button.grid(row=0, column=3, padx=20)
 
         # Display the first image
         self.display_image()
 
     def display_image(self):
-        img_path = self.df.at[self.index, 'input_path']
-        img = Image.open(img_path)
-        if img.height>500 or img.width>500:
-            img = img.resize((500, 500))
-        img_tk = ImageTk.PhotoImage(img)
-        self.image_label.config(image=img_tk)
-        self.image_label.image = img_tk
+        if self.index < len(self.df):
+            img_path = self.df.at[self.index, 'input_path']
+            img = Image.open(img_path)
+            if img.height > 500 or img.width > 500:
+                img = img.resize((500, 500))
+            img_tk = ImageTk.PhotoImage(img)
+            self.image_label.config(image=img_tk)
+            self.image_label.image = img_tk
 
-        # Update labels
-        for col in self.df.columns[1:]:
-            self.label_vars[col].set(self.df.at[self.index, col])
+            # Update labels
+            for col in self.df.columns[1:]:
+                self.label_vars[col].set(self.df.at[self.index, col])
 
-        # Update the image index display
-        self.index_label.config(text=f"Image: {self.index + 1}/{len(self.df)}")
+            # Update the image index display
+            self.index_label.config(text=f"Image: {self.index + 1}/{len(self.df)}")
+        else:
+            self.index_label.config(text="No more images")
 
+    # def save_and_next(self):
+    #     # Save the current labels back to the DataFrame with original dtype
+    #     for col in self.df.columns[1:]:
+    #         original_dtype = self.df[col].dtype
+    #         self.df.at[self.index, col] = original_dtype.type(self.label_vars[col].get())
+
+    #     # Save the DataFrame to the original CSV
+    #     self.df.to_csv(self.csv_file, index=False)
+
+    #     # Move to the next image
+    #     self.index += 1
+    #     if self.index < len(self.df):
+    #         self.display_image()
+    #     else:
+    #         self.index -= 1
     def save_and_next(self):
         # Save the current labels back to the DataFrame with original dtype
         for col in self.df.columns[1:]:
             original_dtype = self.df[col].dtype
             self.df.at[self.index, col] = original_dtype.type(self.label_vars[col].get())
-        
+
         # Save the DataFrame to the original CSV
         self.df.to_csv(self.csv_file, index=False)
 
         # Move to the next image
-        self.index += 1
-        if self.index < len(self.df):
+        if self.index < len(self.df) - 1:
+            self.index += 1
             self.display_image()
         else:
-            self.index -= 1
+            # Show popup with two options: Return or Exit
+            response = mb.askquestion("End of Images", "You have reached the last image.\n"
+                                                    "Would you like to:\n"
+                                                    "1. Return to the screen? (Click 'Yes')\n"
+                                                    "2. Exit the program? (Click 'No')")
+
+            if response == 'no':
+                self.exit_program()  # Exit if the user chooses 'No'
 
     def show_prev_image(self):
         if self.index > 0:
             self.index -= 1
             self.display_image()
+
+    def delete_row(self):
+        # Remove the current row from the DataFrame
+        self.df.drop(self.index, inplace=True)
+
+        # Reset the index to avoid skipping rows
+        self.df.reset_index(drop=True, inplace=True)
+
+        # Save the updated DataFrame to the original CSV
+        self.df.to_csv(self.csv_file, index=False)
+
+        # Move to the next image (or previous if at the end)
+        if self.index >= len(self.df):
+            self.index -= 1
+
+        if len(self.df) > 0:
+            self.display_image()
+        else:
+            self.index_label.config(text="No more images")
+            self.image_label.config(image='')
 
     def exit_program(self):
         # Save current progress before exiting
