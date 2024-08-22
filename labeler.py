@@ -1,8 +1,9 @@
 import tkinter as tk
 from tkinter import filedialog
+from tkinter import messagebox as mb
+from tkinter import simpledialog
 from PIL import Image, ImageTk
 import pandas as pd
-import tkinter.messagebox as mb
 import os
 
 class LabelEditor:
@@ -17,7 +18,7 @@ class LabelEditor:
         # Load CSV and initialize variables
         self.csv_file = csv_file
         self.df = pd.read_csv(csv_file)
-        self.index = 14200  # Start from this index
+        self.index = 10500  # Start from this index
 
         # Main frame to hold image and labels
         main_frame = tk.Frame(master)
@@ -54,16 +55,19 @@ class LabelEditor:
 
         # Navigation buttons
         self.prev_button = tk.Button(button_frame, text="Previous", command=self.show_prev_image)
-        self.prev_button.grid(row=0, column=0, padx=20)
+        self.prev_button.grid(row=0, column=0, padx=10)
 
         self.save_button = tk.Button(button_frame, text="Save & Next", command=self.save_and_next)
-        self.save_button.grid(row=0, column=1, padx=20)
+        self.save_button.grid(row=0, column=1, padx=10)
 
         self.delete_button = tk.Button(button_frame, text="Delete", command=self.delete_row)
-        self.delete_button.grid(row=0, column=2, padx=20)
+        self.delete_button.grid(row=0, column=2, padx=10)
+
+        self.go_to_index_button = tk.Button(button_frame, text="Go to Index", command=self.go_to_index)
+        self.go_to_index_button.grid(row=0, column=3, padx=10)
 
         self.exit_button = tk.Button(button_frame, text="Exit", command=self.exit_program)
-        self.exit_button.grid(row=0, column=3, padx=20)
+        self.exit_button.grid(row=0, column=4, padx=10)
 
         # Display the first image
         self.display_image()
@@ -87,21 +91,6 @@ class LabelEditor:
         else:
             self.index_label.config(text="No more images")
 
-    # def save_and_next(self):
-    #     # Save the current labels back to the DataFrame with original dtype
-    #     for col in self.df.columns[1:]:
-    #         original_dtype = self.df[col].dtype
-    #         self.df.at[self.index, col] = original_dtype.type(self.label_vars[col].get())
-
-    #     # Save the DataFrame to the original CSV
-    #     self.df.to_csv(self.csv_file, index=False)
-
-    #     # Move to the next image
-    #     self.index += 1
-    #     if self.index < len(self.df):
-    #         self.display_image()
-    #     else:
-    #         self.index -= 1
     def save_and_next(self):
         # Save the current labels back to the DataFrame with original dtype
         for col in self.df.columns[1:]:
@@ -118,9 +107,9 @@ class LabelEditor:
         else:
             # Show popup with two options: Return or Exit
             response = mb.askquestion("End of Images", "You have reached the last image.\n"
-                                                    "Would you like to:\n"
-                                                    "1. Return to the screen? (Click 'Yes')\n"
-                                                    "2. Exit the program? (Click 'No')")
+                                                       "Would you like to:\n"
+                                                       "1. Return to the screen? (Click 'Yes')\n"
+                                                       "2. Exit the program? (Click 'No')")
 
             if response == 'no':
                 self.exit_program()  # Exit if the user chooses 'No'
@@ -149,6 +138,26 @@ class LabelEditor:
         else:
             self.index_label.config(text="No more images")
             self.image_label.config(image='')
+
+    def go_to_index(self):
+        # Prompt the user to enter an index
+        index_str = tk.simpledialog.askstring("Go to Index", "Enter the index number you want to jump to:")
+
+        # If the user cancels the dialog, index_str will be None
+        if index_str is None:
+            return  # Exit the function without doing anything
+
+        # Check if input is a valid integer
+        if index_str.isdigit():
+            new_index = int(index_str) - 1  # Convert to zero-based index
+
+            if 0 <= new_index < len(self.df):
+                self.index = new_index
+                self.display_image()
+            else:
+                mb.showerror("Index Out of Bounds", "The index you entered is out of range.")
+        else:
+            mb.showerror("Invalid Input", "Please enter a valid index number.")
 
     def exit_program(self):
         # Save current progress before exiting
