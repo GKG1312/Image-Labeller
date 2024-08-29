@@ -5,6 +5,7 @@ from tkinter import simpledialog
 from PIL import Image, ImageTk
 import pandas as pd
 import os
+from datetime import datetime
 
 class LabelEditor:
     def __init__(self, master, csv_file):
@@ -13,12 +14,15 @@ class LabelEditor:
 
         # Set a fixed window size (e.g., 1000x600 pixels)
         self.master.geometry("1000x600")
-        self.master.resizable(True, True)  # Make the window non-resizable
-
+        self.master.resizable(True, True)  # Make the window resizable
+        
+        # Bind the close event to save history
+        self.master.protocol("WM_DELETE_WINDOW", self.on_closing)
+        
         # Load CSV and initialize variables
         self.csv_file = csv_file
         self.df = pd.read_csv(csv_file)
-        self.index = 10500  # Start from this index
+        self.index = 0  # Start from this index
 
         # Main frame to hold image and labels
         main_frame = tk.Frame(master)
@@ -100,6 +104,9 @@ class LabelEditor:
         # Save the DataFrame to the original CSV
         self.df.to_csv(self.csv_file, index=False)
 
+        # Save the history
+        # self.save_history()
+
         # Move to the next image
         if self.index < len(self.df) - 1:
             self.index += 1
@@ -110,7 +117,6 @@ class LabelEditor:
                                                        "Would you like to:\n"
                                                        "1. Return to the screen? (Click 'Yes')\n"
                                                        "2. Exit the program? (Click 'No')")
-
             if response == 'no':
                 self.exit_program()  # Exit if the user chooses 'No'
 
@@ -159,13 +165,38 @@ class LabelEditor:
         else:
             mb.showerror("Invalid Input", "Please enter a valid index number.")
 
+    def save_history(self):
+        # Get the current date and time
+        now = datetime.now()
+        date = now.strftime("%Y-%m-%d")
+        time = now.strftime("%H:%M:%S")
+
+        # Get the current image file path and filename
+        filename = os.path.basename(self.csv_file)
+
+        # Save to history.csv
+        history_file = "edit_history.csv"
+        with open(history_file, 'a') as f:
+            f.write(f"{date},{time},{filename},{self.csv_file},{self.index + 1}\n")  # Save index as 1-based
+
     def exit_program(self):
         # Save current progress before exiting
         for col in self.df.columns[1:]:
             original_dtype = self.df[col].dtype
             self.df.at[self.index, col] = original_dtype.type(self.label_vars[col].get())
         self.df.to_csv(self.csv_file, index=False)
+        self.save_history()
         self.master.quit()
+
+    def on_closing(self):
+        # Save current progress before exiting
+        for col in self.df.columns[1:]:
+            original_dtype = self.df[col].dtype
+            self.df.at[self.index, col] = original_dtype.type(self.label_vars[col].get())
+        self.df.to_csv(self.csv_file, index=False)
+        # Save the history before closing the window
+        self.save_history()
+        self.master.destroy()
 
 if __name__ == "__main__":
     root = tk.Tk()
