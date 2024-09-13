@@ -1,3 +1,5 @@
+__pycache__/
 training_data_remaining.csv
 training_data.csv
 edit_history.csv
+dummy.csv
