@@ -1,6 +1,7 @@
-import tkinter as tk
-from tkinter import filedialog, messagebox as mb
 import os
+import shutil
+import tkinter as tk
+
 
 def load_existing_csv():
     # Run the script that handles editing an existing CSV
@@ -9,6 +10,15 @@ def load_existing_csv():
 def start_with_new_csv():
     # Run the script that handles creating a new CSV
     os.system('python labeler_folder_select.py')
+
+def clear_cache():
+    # Remove all __pycache__ directories
+    for root, dirs, files in os.walk(".", topdown=False):
+        for name in dirs:
+            if name == "__pycache__":
+                pycache_path = os.path.join(root, name)
+                shutil.rmtree(pycache_path)
+                print(f"{pycache_path} folder has been deleted.")
 
 if __name__ == "__main__":
     root = tk.Tk()
@@ -26,5 +36,6 @@ if __name__ == "__main__":
     btn_new_csv.pack(padx=10, pady=5)
 
     root.mainloop()
+    # clear_cache()
 
 
