@@ -1,5 +1,5 @@
 # Image Labeler 
-![Screenshot 2024-09-16 121826](https://github.com/user-attachments/assets/d0f5418c-4cc8-427f-924d-e8e96b66539a)
+![Screenshot 2024-09-16 121826](https://github.com/user-attachments/assets/504748ef-906e-4ec2-bc4c-4ac393cc000b)
 ## Project Description
 
 The **Image Labeler** is a graphical user interface (GUI) tool built using Python's `Tkinter` library that helps users label images in a folder and store those labels in a CSV file. The tool offers a flexible labeling interface, where users can either create new labels or edit labels based on an existing CSV file. 
