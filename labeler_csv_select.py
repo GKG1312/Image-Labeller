@@ -283,7 +283,8 @@ class LabelEditor:
 
     def display_image(self):
         if self.index < len(self.df):
-            img_path = self.df.at[self.index, 'input_path']
+            img_name = self.df.at[self.index, 'Image Path']
+            img_path = os.path.join(r"D:\gatekeeper_projects\train_new\full_carts", img_name)
             img = Image.open(img_path)
             if img.height > 500 or img.width > 500:
                 img = img.resize((500, 500))
